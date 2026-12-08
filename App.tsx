@@ -1,75 +1,80 @@
 import { mount, Scroll, signal, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
 import { Badge, Bluetooth } from "skboard-client-native";
+import { KeymapEditor, toopla10 } from "./KeymapEditor";
 
 function App() {
-  const status = signal("Unknown");
-  const result = signal("No results");
+  const status = signal("未確認");
+  const result = signal("結果はありません");
 
   return (
-    <View
-      style={{
-        flex: 1,
-        padding: 24,
-        gap: 16,
-      }}
-    >
-      <Text
-        class="text-foreground"
-        style={{ fontSize: 28 }}
+    <Scroll style={{ flex: 1 }}>
+      <View
+        style={{
+          flex: 1,
+          padding: 24,
+          gap: 16,
+        }}
       >
-        SKBoard Client
-      </Text>
+        <Text
+          class="text-foreground"
+          style={{ fontSize: 28 }}
+        >
+          SKBoard Client
+        </Text>
 
-      <Text class="text-foreground">
-        {`Bluetooth: ${status()}`}
-      </Text>
+        <Text class="text-foreground">
+          {`Bluetooth: ${status()}`}
+        </Text>
 
-      <Badge
-        label="Check Bluetooth"
-        onPress={() => {
-          status.set(Bluetooth.status());
-        }}
-      />
+        <Badge
+          label="Bluetooth の状態を確認"
+          onPress={() => {
+            status.set(Bluetooth.status());
+          }}
+        />
 
-      <Badge
-        label="Scan Devices"
-        onPress={() => {
-          result.set(Bluetooth.scan());
-        }}
-      />
+        <Badge
+          label="デバイスを検索"
+          onPress={() => {
+            result.set(Bluetooth.scan());
+          }}
+        />
 
-      <Badge
-        label="System Devices"
-        onPress={() => {
-          result.set(Bluetooth.systemDevices());
-        }}
-      />
+        <Badge
+          label="システムのデバイス一覧"
+          onPress={() => {
+            result.set(Bluetooth.systemDevices());
+          }}
+        />
 
-      <Badge
-        label="Connect SKBoard"
-        onPress={() => {
-          result.set(
-            Bluetooth.connectByName("Toopla10")
-          );
-        }}
-      />
+        <Badge
+          label="SKBoard に接続"
+          onPress={() => {
+            result.set(
+              Bluetooth.connectByName(toopla10.deviceName)
+            );
+          }}
+        />
 
-      <Text
-        class="text-foreground"
-        style={{ fontSize: 18 }}
-      >
-        Result
-      </Text>
+        <Text
+          class="text-foreground"
+          style={{ fontSize: 18 }}
+        >
+          結果
+        </Text>
 
-      <Scroll style={{ flex: 1, minHeight: 0 }}>
-        <View selectable>
-          <Text class="text-foreground" style={{ fontSize: 12 }}>
-            {result()}
-          </Text>
-        </View>
-      </Scroll>
-    </View>
+        <Scroll style={{ maxHeight: 130 }}>
+          <View selectable>
+            <Text class="text-foreground" style={{ fontSize: 12 }}>
+              {result()}
+            </Text>
+          </View>
+        </Scroll>
+
+        <KeymapEditor keyboard={toopla10} />
+      </View>
+    </Scroll>
   );
 }
 

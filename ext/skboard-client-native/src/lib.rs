@@ -116,4 +116,14 @@ impl Bluetooth {
     pub fn connect_by_name(name: String) -> String {
         ble::run(ble::connect_by_name(name))
     }
+
+    pub async fn read_keymap(device_name: String) -> Result<String, JsError> {
+        ble::keymap(device_name, None).await.map_err(JsError::Error)
+    }
+
+    pub async fn write_keymap(device_name: String, hex: String) -> Result<String, JsError> {
+        ble::keymap(device_name, Some(hex))
+            .await
+            .map_err(JsError::Error)
+    }
 }

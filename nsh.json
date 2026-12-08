@@ -1,6 +1,6 @@
 {
   "name": "skboard-client",
-  "id": "com.example.skboardclient",
+  "id": "com.shicoku.skboardclient",
   "version": "1.0.0",
   "build": 1,
   "dependencies": {
