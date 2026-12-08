@@ -1,0 +1,11 @@
+{
+  "name": "skboard-client",
+  "id": "com.example.skboardclient",
+  "version": "1.0.0",
+  "build": 1,
+  "dependencies": {
+    "skboard-client-native": {
+      "path": "ext/skboard-client-native"
+    }
+  }
+}
