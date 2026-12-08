@@ -1,5 +1,4 @@
-
-import { mount, signal, Text, View } from "nsh";
+import { mount, Scroll, signal, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
 import { Badge, Bluetooth } from "skboard-client-native";
 
@@ -63,12 +62,13 @@ function App() {
         Result
       </Text>
 
-      <Text
-        class="text-foreground"
-        style={{ fontSize: 12 }}
-      >
-        {result()}
-      </Text>
+      <Scroll style={{ flex: 1, minHeight: 0 }}>
+        <View selectable>
+          <Text class="text-foreground" style={{ fontSize: 12 }}>
+            {result()}
+          </Text>
+        </View>
+      </Scroll>
     </View>
   );
 }
