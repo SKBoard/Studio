@@ -1,25 +1,74 @@
+
 import { mount, signal, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { Badge, Counter, Format } from "skboard-client-native";
-
-// Its count lives in Rust (`ext/skboard-client-native/src/lib.rs`).
-const counter = new Counter();
+import { Badge, Bluetooth } from "skboard-client-native";
 
 function App() {
-  const count = signal(counter.count);
+  const status = signal("Unknown");
+  const result = signal("No results");
+
   return (
     <View
       style={{
         flex: 1,
-        paddingTop: "env(safe-area-inset-top)",
-        paddingRight: "env(safe-area-inset-right)",
-        paddingBottom: "env(safe-area-inset-bottom)",
-        paddingLeft: "env(safe-area-inset-left)",
-        alignItems: "center", justifyContent: "center", gap: 16,
+        padding: 24,
+        gap: 16,
       }}
     >
-      <Text class="text-foreground" style={{ fontSize: 22 }}>{count() ? `Pressed ${Format.times(count())}` : "Not pressed yet"}</Text>
-      <Badge label="Press me" onPress={() => count.set(counter.increment())} />
+      <Text
+        class="text-foreground"
+        style={{ fontSize: 28 }}
+      >
+        SKBoard Client
+      </Text>
+
+      <Text class="text-foreground">
+        {`Bluetooth: ${status()}`}
+      </Text>
+
+      <Badge
+        label="Check Bluetooth"
+        onPress={() => {
+          status.set(Bluetooth.status());
+        }}
+      />
+
+      <Badge
+        label="Scan Devices"
+        onPress={() => {
+          result.set(Bluetooth.scan());
+        }}
+      />
+
+      <Badge
+        label="System Devices"
+        onPress={() => {
+          result.set(Bluetooth.systemDevices());
+        }}
+      />
+
+      <Badge
+        label="Connect SKBoard"
+        onPress={() => {
+          result.set(
+            Bluetooth.connectByName("Toopla10")
+          );
+        }}
+      />
+
+      <Text
+        class="text-foreground"
+        style={{ fontSize: 18 }}
+      >
+        Result
+      </Text>
+
+      <Text
+        class="text-foreground"
+        style={{ fontSize: 12 }}
+      >
+        {result()}
+      </Text>
     </View>
   );
 }

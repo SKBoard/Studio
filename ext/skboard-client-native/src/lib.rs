@@ -2,6 +2,8 @@
 //! `App.tsx` imports from `skboard-client-native`. Their TypeScript declarations are
 //! generated from these types into `.nsh/types/skboard-client-native.d.ts`.
 
+mod ble;
+
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
@@ -11,7 +13,8 @@ fn native(registry: &mut Registry) {
     registry
         .register::<Badge>()
         .module::<Format>()
-        .class::<Counter>();
+        .class::<Counter>()
+        .module::<Bluetooth>();
 }
 
 // A component: `<Badge label="…" onPress={…} />`. The function's doc comment
@@ -85,5 +88,32 @@ impl Counter {
     #[getter]
     pub fn count(&self) -> u32 {
         self.count
+    }
+}
+
+/// Bluetooth utilities.
+#[module]
+pub struct Bluetooth;
+
+#[module]
+impl Bluetooth {
+    pub fn status() -> String {
+        ble::run(ble::status())
+    }
+
+    pub fn scan() -> String {
+        ble::run(ble::scan())
+    }
+
+    pub fn system_devices() -> String {
+        ble::run(ble::system_devices())
+    }
+
+    pub fn connect(id: String) -> String {
+        ble::run(ble::connect(id))
+    }
+
+    pub fn connect_by_name(name: String) -> String {
+        ble::run(ble::connect_by_name(name))
     }
 }
