@@ -1,3 +1,4 @@
+import { card, primaryButton, secondaryButton, sectionHeading } from "../styles";
 import { signal, Text, View } from "nsh";
 import { Button, Input } from "nsh/base";
 import { Bluetooth } from "skboard-client-native";
@@ -77,33 +78,33 @@ export function KeymapEditor(props: { keyboard: KeyboardProfile }) {
 
   return (
     <View style={{ gap: 16 }}>
-      <Text class="text-foreground font-semibold" style={{ fontSize: 24 }}>{keyboard.deviceName + " キーマップ"}</Text>
+      <Text class={sectionHeading} style={{ fontSize: 24 }}>{keyboard.deviceName + " キーマップ"}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 16 }}>
         <View class="rounded-xl border border-border bg-muted p-4" style={{ width: 332, maxWidth: "100%", gap: 8 }}>
-          <Text class="text-foreground font-semibold">キーを選択</Text>
+          <Text class={sectionHeading}>キーを選択</Text>
           {keyboard.slots.map((_, index) => index % keyboard.columns === 0 && (
             <View style={{ flexDirection: "row", gap: 6 }}>
               {keyboard.slots.slice(index, index + keyboard.columns).map(({ label }, offset) => (
-                <Button class="rounded-lg border border-border bg-background px-1 py-2 selected:border-primary"
+                <Button class="rounded-lg border border-input bg-card px-1 py-2 hover:border-primary selected:border-primary selected:bg-accent"
                   style={{ flex: 1, minWidth: 0 }}
                   selectedStyle={{ borderWidth: 2 }}
                   accessibilityLabel={label + " を選択"}
                   selected={selected() === index + offset}
                   onPress={() => selected.set(index + offset)}>
                   <View style={{ alignItems: "center", gap: 4 }}>
-                    <Text class="text-foreground" style={{ fontSize: 11 }}>{label}</Text>
-                    <Text class="text-foreground font-semibold">{bindings()[index + offset] || "無効"}</Text>
+                    <Text class="text-muted-foreground" style={{ fontSize: 11 }}>{label}</Text>
+                    <Text class={sectionHeading}>{bindings()[index + offset] || "無効"}</Text>
                   </View>
                 </Button>
               ))}
             </View>
           ))}
         </View>
-        <View class="rounded-xl border border-border bg-background p-4" style={{ minWidth: 220, flexGrow: 1, flexBasis: 240, gap: 10 }}>
-            <Text class="text-foreground font-semibold" style={{ fontSize: 18 }}>割り当て</Text>
+        <View class={`${card} p-4`} style={{ maxWidth: "100%", flexGrow: 1, flexBasis: 240, gap: 10 }}>
+            <Text class={sectionHeading} style={{ fontSize: 18 }}>割り当て</Text>
             <Text class="text-foreground">{keyboard.slots[selected()].label}</Text>
             <Input
-              class="text-foreground rounded border border-border px-2 py-1"
+              class="text-foreground rounded-lg border border-input bg-background px-3 py-2"
               accessibilityLabel="キーの割り当て"
               value={bindings()[selected()]}
               readonly={busy()}
@@ -116,14 +117,14 @@ export function KeymapEditor(props: { keyboard: KeyboardProfile }) {
                 }
               }}
             />
-            <Text class="text-foreground">例は Ctrl+Shift+A、GUI、F12。空欄にするとキー入力を無効にします。</Text>
+            <Text class="text-muted-foreground">例は Ctrl+Shift+A、GUI、F12。空欄にするとキー入力を無効にします。</Text>
         </View>
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        <Button class="rounded border border-border px-3 py-2" disabled={busy()} onPress={() => { void transfer(false); }}>
+        <Button class={secondaryButton} disabled={busy()} onPress={() => { void transfer(false); }}>
           <Text class="text-foreground">本体から読み込む</Text>
         </Button>
-        <Button class="rounded bg-primary px-3 py-2" disabled={busy()} onPress={() => { void transfer(true); }}>
+        <Button class={primaryButton} disabled={busy()} onPress={() => { void transfer(true); }}>
           <Text class="text-primary-foreground">キーマップを送信</Text>
         </Button>
       </View>

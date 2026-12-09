@@ -1,0 +1,20 @@
+{
+  "cssVars": {
+    "light": {
+      "background": "#ffffff",
+      "foreground": "#000",
+      "card": "#ffffff",
+      "card-foreground": "#1b2940",
+      "muted": "#e5edf6",
+      "muted-foreground": "#4d6077",
+      "border": "#ccd9e7",
+      "input": "#a3b5cb",
+      "primary": "#2855a5",
+      "primary-foreground": "#ffffff",
+      "accent": "#dce9fb",
+      "accent-foreground": "#193f83",
+      "ring": "#3569bf",
+      "destructive": "#a5283d"
+    }
+  }
+}

@@ -3,6 +3,8 @@
   "id": "com.shicoku.skboardstudio",
   "version": "1.0.0",
   "build": 1,
+  "appearance": "light",
+  "theme": "theme.json",
   "dependencies": {
     "skboard-client-native": {
       "path": "ext/skboard-client-native"

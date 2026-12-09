@@ -61,8 +61,10 @@ function App() {
 
   return (
     <Scroll class="bg-background" style={{ flex: 1 }}>
-      <View style={{ padding: 24, gap: 16 }}>
-        <Text class="text-foreground" style={{ fontSize: 28 }}>SKBoard Studio</Text>
+      <View class="border-b border-border bg-card" style={{ paddingHorizontal: 28, paddingVertical: 18 }}>
+        <Text class="text-foreground font-semibold" style={{ fontSize: 22 }}>SKBoard Studio</Text>
+      </View>
+      <View style={{ width: "100%", maxWidth: 1120, alignSelf: "center", padding: 28, gap: 20 }}>
         {selected() ? (
           <ProductSettingsScreen keyboard={selected()!} onBack={() => selected.set(null)} />
         ) : registering() ? (
@@ -87,10 +89,10 @@ function App() {
             onSelect={(product) => selected.set(product)}
           />
         )}
-        {message() !== "" && <Text class="text-foreground">{message()}</Text>}
+        {message() !== "" && <Text class="text-destructive">{message()}</Text>}
       </View>
     </Scroll>
   );
 }
 
-mount(() => <Window id="main">{App}</Window>);
+mount(() => <Window id="main" title="SKBoard Studio">{App}</Window>);
