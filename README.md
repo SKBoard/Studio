@@ -54,8 +54,9 @@ nsh package --target windows
 
 | ファイル・ディレクトリ       | 役割                                                                 |
 | ---------------------------- | -------------------------------------------------------------------- |
-| `App.tsx`                    | アプリの起点。Bluetooth の検索・接続操作とキーマップエディターを表示 |
-| `KeymapEditor.tsx`           | `Toopla10` のプロファイル、割り当て編集、HID キーマップの変換        |
+| `App.tsx`                    | アプリの起点。画面遷移と製品登録データの保存を管理                   |
+| `screens/`                  | 製品一覧、製品登録、製品設定の画面コンポーネント                       |
+| `components/KeymapEditor.tsx` | `Toopla10` のプロファイル、割り当て編集、HID キーマップの変換        |
 | `App.test.tsx`               | エディターの表示とキーマップ変換のテスト                             |
 | `ext/skboard-client-native/` | TSX に公開する Rust モジュールと BLE 通信の実装                      |
 | `vendor/nsh-bluetooth/`      | Rust モジュールが参照する BLE ライブラリ                             |

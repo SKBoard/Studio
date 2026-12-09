@@ -12,7 +12,7 @@ const keyUsages = new Map<string, number>([
   ["Insert", 0x49], ["Home", 0x4a], ["PageUp", 0x4b], ["Delete", 0x4c],
   ["End", 0x4d], ["PageDown", 0x4e], ["Right", 0x4f], ["Left", 0x50], ["Down", 0x51], ["Up", 0x52],
 ]);
-type KeyboardProfile = {
+export type KeyboardProfile = {
   deviceName: string;
   slots: { label: string; defaultBinding: string }[];
 };

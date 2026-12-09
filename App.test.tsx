@@ -1,5 +1,5 @@
 import { expect, open, test } from "nsh/test";
-import { encodeKeymap, toopla10 } from "./KeymapEditor";
+import { encodeKeymap, toopla10 } from "./components/KeymapEditor";
 
 test("製品を登録して一覧からキーマップを開く", async () => {
   const app = await open("./App.tsx");
