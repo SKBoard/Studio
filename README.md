@@ -60,3 +60,7 @@ nsh package --target windows
 | `ext/skboard-client-native/` | TSX に公開する Rust モジュールと BLE 通信の実装                      |
 | `vendor/nsh-bluetooth/`      | Rust モジュールが参照する BLE ライブラリ                             |
 | `nsh.json`                   | アプリ情報とネイティブモジュールの依存設定                           |
+
+## ライセンス
+
+SKBoard Studio のソースコードは [MIT License](LICENSE) で公開しています。
