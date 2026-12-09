@@ -20,7 +20,7 @@ function App() {
           class="text-foreground"
           style={{ fontSize: 28 }}
         >
-          SKBoard Client
+          SKBoard Studio
         </Text>
 
         <Text class="text-foreground">

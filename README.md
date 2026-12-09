@@ -1,4 +1,4 @@
-# skboard-client
+# SKboard Studio
 
 A TSX app extended with Rust. `App.tsx` is the app (split it into modules under `src/` as it grows), and its Rust lives
 in `ext/`: `ext/skboard-client-native` is an [nshm](https://nsh.dev/docs/nshm) of the app's own, listed in `nsh.json` `"dependencies"` by
