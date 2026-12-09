@@ -1,75 +1,62 @@
-# SKboard Studio
+# SKBoard Studio
 
-A TSX app extended with Rust. `App.tsx` is the app (split it into modules under `src/` as it grows), and its Rust lives
-in `ext/`: `ext/skboard-client-native` is an [nshm](https://nsh.dev/docs/nshm) of the app's own, listed in `nsh.json` `"dependencies"` by
-path, whose `#[native_module("skboard-client-native")]` exports a component (`Badge`), a module (`Format`) and a class
-(`Counter`) that `App.tsx` imports from `skboard-client-native`.
+SKBoard Studio は、SKBoardのキー割り当てを簡単にカスタマイズできるアプリです。
 
-```text
-App.tsx              the entry
-src/                 the app's TSX modules
-ext/                 the app's Rust: one nshm crate per directory
-└── skboard-client-native/
-    ├── Cargo.toml
-    └── src/lib.rs
-nsh.json             "dependencies": { "skboard-client-native": { "path": "ext/skboard-client-native" } }
-```
+## 特徴
 
-Add another crate with `cargo new --lib ext/<name>` and `nsh add --path ext/<name>`.
+- Bluetooth アダプターの状態を確認し、周辺の BLE デバイスを検索できます。OS が認識しているデバイスも一覧表示できます。
+- キーボード本体からキーマップを読み込み、キーやロータリーエンコーダーの割り当てを編集して本体に保存できます。
+- `Ctrl+Shift+A` のようなキーの組み合わせや、`GUI` のような修飾キー単体を割り当てられます。空欄にすると、その入力を無効にできます。
 
-```sh
-nsh run                      # this machine's backend; --target ios, android, web, macos, linux, windows or gpui
-nsh check                    # type checks App.tsx against the declarations generated from it
-nsh test                     # App.test.tsx, headless (cargo test in ext/<crate> for the Rust); --target to run it on a platform
-nsh package --target web     # or ios, android, macos, linux, windows
-```
+## 環境
 
-`nsh` describes the crate's exports with a small program of the crate and builds the app's hosts with it linked in.
-TSX edits are hot updates; Rust edits rebuild and restart the app. The first build writes the crate's TypeScript declarations into
-`.nsh/types/skboard-client-native.d.ts`, doc comments included.
+| 用途               | 必要なもの                                                             |
+| ------------------ | ---------------------------------------------------------------------- |
+| 開発               | NSH CLI 0.8.1、Rust と Cargo（Rust 2024 Edition 対応のツールチェーン） |
+| Windows でのビルド | MSVC ツールチェーンと Windows SDK                                      |
+| 実機での操作       | SKBoardが提供しているファームウェア搭載のキーボード                    |
 
-A function or a member runs the way its Rust signature says: one that is not `async` runs inside the TSX call and
-returns its value (`Format.times(2)`, `counter.count`); an `async fn` returns a Promise and runs as a task with NSH's
-services; a module function taking `cx: &mut ModuleCx` reaches the platform in order with the UI and returns a Promise.
-Register more in `ext/skboard-client-native/src/lib.rs` with `registry.register::<…>()` (components), `registry.module::<…>()` and
-`registry.class::<…>()`.
+開発コマンドは Windows を例にしています。UI は NSH の TSX で実装し、実機との BLE 通信は Rust のネイティブモジュールが担当します。
 
-The `nsh` commands build the app's hosts with the nshm linked in, from the NSH crates its `Cargo.toml` depends on: crates.io's at the version of the
-`nsh` you run (keep the `nsh-*` dependencies at that version when you upgrade `nsh`), or an NSH checkout's by path.
+## 開発
 
-## A title bar of your own
+### 起動
 
-The window keeps the system's title bar. To draw your own in its place (the window's background up to its top edge,
-your controls beside the window's), hide the system's and lay out a `TitleBar` row at the top: it moves the window
-and keeps its content clear of the window controls where it meets them, so a bar over each pane of a split view only
-steps aside on the pane at the window's edge.
-
-```tsx
-import { mount, Text, View } from "nsh";
-import { TitleBar } from "nsh/base";
-import { Window } from "nsh/desktop";
-
-mount(() => (
-  <Window id="main" titleBar={{ style: "hidden" }}>
-    <View class="flex-1">
-      <TitleBar class="h-11 border-b border-border">
-        <Text class="px-3 font-semibold">skboard-client</Text>
-      </TitleBar>
-    </View>
-  </Window>
-));
-```
-
-Its own padding goes on a view inside it; see [TitleBar](https://nsh.dev/elements/title-bar).
-
-NSH-generated files stay in `.nsh/`: runner sources in `.nsh/rust/` and default packages in `.nsh/out/`.
-Cargo keeps its normal `target/` directory and respects your existing `CARGO_TARGET_DIR`.
-
-We recommend building with [huacnlee/cargo](https://github.com/huacnlee/cargo), the Cargo NSH is developed with: a
-drop-in fork that builds each dependency once for all your projects and Git worktrees and keeps its build directory
-under a size limit on its own, with nothing to configure. It builds under `~/.cargo/targets/` and still puts the
-binaries in `target/`; it replaces `~/.cargo/bin/cargo`, and its README says how to put rustup's back.
+リポジトリのルートで実行します。
 
 ```sh
-curl -fsSL https://huacnlee.github.io/cargo/install.sh | sh     # Windows: irm https://huacnlee.github.io/cargo/install.ps1 | iex
+nsh run --target windows
 ```
+
+初回の実行で、Rust のネイティブモジュールから TypeScript の型定義が `.nsh/types/` に生成されます。起動中に TSX を編集すると画面に変更が反映され、Rust を編集すると再ビルド後にアプリが再起動します。
+
+実機を操作するには、PC の Bluetooth をオンにして `Toopla10` の電源を入れます。アプリの「本体から読み込む」で現在の割り当てを取得し、編集後に「キーマップを送信」で保存します。画面に表示される結果で保存を確認できます。
+
+### 型チェックとテスト
+
+```sh
+nsh check
+nsh test
+cargo test --manifest-path ext/skboard-client-native/Cargo.toml
+```
+
+`nsh check` の初回実行時は、型チェッカーを取得するために npm レジストリへの接続が必要です。`nsh test` はエディターの表示とキーマップのエンコードを確認し、`cargo test` は Rust 側の処理を確認します。
+
+### パッケージ作成
+
+```sh
+nsh package --target windows
+```
+
+既定の出力先は `.nsh/out/` です。
+
+### 主なファイル
+
+| ファイル・ディレクトリ       | 役割                                                                 |
+| ---------------------------- | -------------------------------------------------------------------- |
+| `App.tsx`                    | アプリの起点。Bluetooth の検索・接続操作とキーマップエディターを表示 |
+| `KeymapEditor.tsx`           | `Toopla10` のプロファイル、割り当て編集、HID キーマップの変換        |
+| `App.test.tsx`               | エディターの表示とキーマップ変換のテスト                             |
+| `ext/skboard-client-native/` | TSX に公開する Rust モジュールと BLE 通信の実装                      |
+| `vendor/nsh-bluetooth/`      | Rust モジュールが参照する BLE ライブラリ                             |
+| `nsh.json`                   | アプリ情報とネイティブモジュールの依存設定                           |
