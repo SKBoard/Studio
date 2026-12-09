@@ -117,12 +117,36 @@ impl Bluetooth {
         ble::run(ble::connect_by_name(name))
     }
 
-    pub async fn read_keymap(device_name: String) -> Result<String, JsError> {
-        ble::keymap(device_name, None).await.map_err(JsError::Error)
+    /// Scan for nearby or connected Bluetooth devices, grouped in catalog order.
+    pub async fn scan_products(
+        names: Vec<String>,
+        services: Vec<String>,
+    ) -> Result<Vec<Vec<String>>, JsError> {
+        if names.len() != services.len() {
+            return Err(JsError::Error(
+                "製品名とサービスの件数が一致しません。".into(),
+            ));
+        }
+        ble::scan_products(names, services)
+            .await
+            .map_err(JsError::Error)
     }
 
-    pub async fn write_keymap(device_name: String, hex: String) -> Result<String, JsError> {
-        ble::keymap(device_name, Some(hex))
+    pub async fn read_keymap(
+        device_name: String,
+        device_id: Option<String>,
+    ) -> Result<String, JsError> {
+        ble::keymap(device_name, device_id, None)
+            .await
+            .map_err(JsError::Error)
+    }
+
+    pub async fn write_keymap(
+        device_name: String,
+        hex: String,
+        device_id: Option<String>,
+    ) -> Result<String, JsError> {
+        ble::keymap(device_name, device_id, Some(hex))
             .await
             .map_err(JsError::Error)
     }

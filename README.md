@@ -30,7 +30,7 @@ nsh run --target windows
 
 初回の実行で、Rust のネイティブモジュールから TypeScript の型定義が `.nsh/types/` に生成されます。起動中に TSX を編集すると画面に変更が反映され、Rust を編集すると再ビルド後にアプリが再起動します。
 
-実機を操作するには、PC の Bluetooth をオンにして `Toopla10` の電源を入れます。アプリの「本体から読み込む」で現在の割り当てを取得し、編集後に「キーマップを送信」で保存します。画面に表示される結果で保存を確認できます。
+実機を操作するには、PC の Bluetooth をオンにして `Toopla10` の電源を入れます。「製品を登録」から Bluetooth をスキャンし、見つかった製品を選びます。製品一覧から設定を開き、「本体から読み込む」で現在の割り当てを取得し、編集後に「キーマップを送信」で保存します。Toopla10 の USB 端子は充電用です。
 
 ### 型チェックとテスト
 
@@ -56,11 +56,18 @@ nsh package --target windows
 | ---------------------------- | -------------------------------------------------------------------- |
 | `App.tsx`                    | アプリの起点。画面遷移と製品登録データの保存を管理                   |
 | `screens/`                  | 製品一覧、製品登録、製品設定の画面コンポーネント                       |
-| `components/KeymapEditor.tsx` | `Toopla10` のプロファイル、割り当て編集、HID キーマップの変換        |
+| `products/catalog.json`      | 対応製品の名前、Bluetooth 検出情報、キー配置、初期割り当て           |
+| `components/KeymapEditor.tsx` | 割り当て編集と HID キーマップの変換                                  |
 | `App.test.tsx`               | エディターの表示とキーマップ変換のテスト                             |
 | `ext/skboard-client-native/` | TSX に公開する Rust モジュールと BLE 通信の実装                      |
 | `vendor/nsh-bluetooth/`      | Rust モジュールが参照する BLE ライブラリ                             |
 | `nsh.json`                   | アプリ情報とネイティブモジュールの依存設定                           |
+
+### 製品定義
+
+`products/catalog.json` の配列に製品ごとの定義を置きます。`deviceName` は Bluetooth 名と保存済み登録の照合に使います。`bluetoothService` はスキャン時に照合するサービス UUID、`columns` と `previewSlots` は画面上の配置です。`slots` はファームウェアの送受信順に並べ、各項目に `label` と `defaultBinding` を指定します。
+
+JSON はアプリのビルドに含まれます。別のキーマップ通信方式を使う機種を追加する場合は、ネイティブ側にも対応が必要です。
 
 ## ライセンス
 

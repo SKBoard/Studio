@@ -1,6 +1,6 @@
 import { Text, View } from "nsh";
 import { Button } from "nsh/base";
-import type { KeyboardProfile } from "../components/KeymapEditor";
+import type { KeyboardProfile } from "../products/catalog";
 
 export function ProductListScreen(props: {
   products: KeyboardProfile[];
@@ -33,15 +33,18 @@ export function ProductListScreen(props: {
             onPress={() => props.onSelect(product)}>
             <View style={{ gap: 12 }}>
               <View class="rounded-lg bg-background p-4" style={{ alignItems: "center", gap: 4 }}>
-                {Array.from({ length: 4 }, () => (
+                {Array.from({ length: Math.ceil(product.previewSlots / product.columns) }, (_, row) => (
                   <View style={{ flexDirection: "row", gap: 4 }}>
-                    {Array.from({ length: 3 }, () => (
+                    {Array.from({ length: Math.min(product.columns, product.previewSlots - row * product.columns) }, () => (
                       <View class="rounded border border-border bg-muted" style={{ width: 22, height: 16 }} />
                     ))}
                   </View>
                 ))}
               </View>
               <Text class="text-foreground font-semibold" style={{ fontSize: 20 }}>{product.deviceName}</Text>
+              {product.deviceId !== undefined && (
+                <Text class="text-foreground" style={{ fontSize: 12 }}>{product.deviceId}</Text>
+              )}
               <Text class="text-foreground">キーマップを編集 →</Text>
             </View>
           </Button>

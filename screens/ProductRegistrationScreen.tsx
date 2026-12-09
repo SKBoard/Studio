@@ -1,26 +1,65 @@
-import { Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 import { Button } from "nsh/base";
-import type { KeyboardProfile } from "../components/KeymapEditor";
+import { Bluetooth } from "skboard-client-native";
+import { products } from "../products/catalog";
 
 export function ProductRegistrationScreen(props: {
-  products: KeyboardProfile[];
+  registeredIds: string[];
   busy: boolean;
-  onRegister: (name: string) => void;
+  onRegister: (name: string, id: string) => void;
   onBack: () => void;
 }) {
+  const devices = signal<{ name: string; id: string }[]>([]);
+  const scanning = signal(false);
+  const scanned = signal(false);
+  const error = signal("");
+
+  async function scan() {
+    if (scanning() || props.busy) return;
+    scanning.set(true);
+    scanned.set(false);
+    error.set("");
+    devices.set([]);
+    try {
+      const groups = await Bluetooth.scanProducts(
+        products.map((product) => product.deviceName),
+        products.map((product) => product.bluetoothService),
+      );
+      devices.set(products.flatMap((product, index) =>
+        groups[index].map((id) => ({ name: product.deviceName, id }))));
+      scanned.set(true);
+    } catch (reason) {
+      error.set(reason instanceof Error ? reason.message : String(reason));
+    } finally {
+      scanning.set(false);
+    }
+  }
+
   return (
     <View style={{ gap: 12 }}>
       <Text class="text-foreground" style={{ fontSize: 22 }}>製品登録</Text>
-      {props.products.map((product) => (
+      <Text class="text-foreground">本体の電源を入れ、Bluetooth で検索してください。</Text>
+      <Button class="rounded bg-primary px-3 py-2"
+        disabled={scanning() || props.busy} onPress={() => { void scan(); }}>
+        <Text class="text-primary-foreground">Bluetooth をスキャン</Text>
+      </Button>
+      {scanning() && <Text class="text-foreground">対応する製品を検索中…</Text>}
+      {error() !== "" && <Text class="text-foreground">{error()}</Text>}
+      {devices().map(({ name, id }) => (
         <Button class="rounded bg-primary px-3 py-2"
-          disabled={props.busy} onPress={() => props.onRegister(product.deviceName)}>
-          <Text class="text-primary-foreground">{product.deviceName + " を登録"}</Text>
+          disabled={props.busy || props.registeredIds.includes(id)} onPress={() => props.onRegister(name, id)}>
+          <View style={{ gap: 4 }}>
+            <Text class="text-primary-foreground">
+              {name + (props.registeredIds.includes(id) ? " は登録済み" : " を登録")}
+            </Text>
+            <Text class="text-primary-foreground" style={{ fontSize: 12 }}>{id}</Text>
+          </View>
         </Button>
       ))}
-      {props.products.length === 0 && (
-        <Text class="text-foreground">対応製品はすべて登録済みです。</Text>
+      {scanned() && devices().length === 0 && (
+        <Text class="text-foreground">対応する製品が見つかりませんでした。</Text>
       )}
-      <Button class="rounded border border-border px-3 py-2" disabled={props.busy}
+      <Button class="rounded border border-border px-3 py-2" disabled={scanning() || props.busy}
         onPress={() => props.onBack()}>
         <Text class="text-foreground">製品一覧に戻る</Text>
       </Button>

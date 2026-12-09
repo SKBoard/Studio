@@ -1,15 +1,15 @@
 import { mount, Scroll, signal, Storage, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { toopla10, type KeyboardProfile } from "./components/KeymapEditor";
+import { products, type KeyboardProfile } from "./products/catalog";
 import { ProductListScreen } from "./screens/ProductListScreen";
 import { ProductRegistrationScreen } from "./screens/ProductRegistrationScreen";
 import { ProductSettingsScreen } from "./screens/ProductSettingsScreen";
 
-const products = [toopla10];
 const storageKey = "registered-products";
+type Registration = { name: string; id: string };
 
 function App() {
-  const registered = signal<string[]>([]);
+  const registered = signal<(string | Registration)[]>([]);
   const selected = signal<KeyboardProfile | null>(null);
   const registering = signal(false);
   const busy = signal(true);
@@ -22,7 +22,9 @@ function App() {
     try {
       const saved = await Storage.getItem(storageKey);
       const names: unknown = JSON.parse(saved ?? "[]");
-      if (!Array.isArray(names) || !names.every((name) => typeof name === "string")) {
+      if (!Array.isArray(names) || !names.every((entry) =>
+        typeof entry === "string" ||
+        (entry && typeof entry.name === "string" && typeof entry.id === "string"))) {
         throw new Error("Invalid product list");
       }
       registered.set(names);
@@ -35,15 +37,18 @@ function App() {
     }
   }
 
-  async function register(name: string) {
-    if (busy() || registered().includes(name)) return;
+  const registeredIds = () => registered().flatMap((entry) => typeof entry === "string" ? [] : [entry.id]);
+
+  async function register(name: string, id: string) {
+    if (busy() || registeredIds().includes(id)) return;
 
     busy.set(true);
     message.set("");
     try {
-      const names = [...registered(), name];
-      await Storage.setItem(storageKey, JSON.stringify(names));
-      registered.set(names);
+      const entries = registered().filter((entry) => entry !== name);
+      entries.push({ name, id });
+      await Storage.setItem(storageKey, JSON.stringify(entries));
+      registered.set(entries);
       registering.set(false);
     } catch {
       message.set("製品を登録できませんでした。もう一度お試しください。");
@@ -62,14 +67,19 @@ function App() {
           <ProductSettingsScreen keyboard={selected()!} onBack={() => selected.set(null)} />
         ) : registering() ? (
           <ProductRegistrationScreen
-            products={products.filter((product) => !registered().includes(product.deviceName))}
+            registeredIds={registeredIds()}
             busy={busy()}
-            onRegister={(name) => { void register(name); }}
+            onRegister={(name, id) => { void register(name, id); }}
             onBack={() => { registering.set(false); message.set(""); }}
           />
         ) : (
           <ProductListScreen
-            products={products.filter((product) => registered().includes(product.deviceName))}
+            products={registered().flatMap((entry) => {
+              const name = typeof entry === "string" ? entry : entry.name;
+              const product = products.find((definition) => definition.deviceName === name);
+              if (!product) return [];
+              return [typeof entry === "string" ? product : { ...product, deviceId: entry.id }];
+            })}
             busy={busy()}
             loadFailed={loadFailed()}
             onRetry={() => { void loadProducts(); }}

@@ -1,0 +1,66 @@
+[
+  {
+    "deviceName": "Toopla10",
+    "bluetoothService": "ebc55f10-15da-41a3-9e21-42af913ef7ab",
+    "columns": 3,
+    "previewSlots": 12,
+    "slots": [
+      {
+        "label": "GPIO 10 × 6",
+        "defaultBinding": "GUI"
+      },
+      {
+        "label": "GPIO 10 × 7",
+        "defaultBinding": "GUI+Z"
+      },
+      {
+        "label": "GPIO 10 × 9",
+        "defaultBinding": "Ctrl+C"
+      },
+      {
+        "label": "GPIO 3 × 6",
+        "defaultBinding": "A"
+      },
+      {
+        "label": "GPIO 3 × 7",
+        "defaultBinding": "GUI+Y"
+      },
+      {
+        "label": "GPIO 3 × 9",
+        "defaultBinding": ""
+      },
+      {
+        "label": "GPIO 4 × 6",
+        "defaultBinding": "E"
+      },
+      {
+        "label": "GPIO 4 × 7",
+        "defaultBinding": "GUI+S"
+      },
+      {
+        "label": "GPIO 4 × 9",
+        "defaultBinding": ""
+      },
+      {
+        "label": "GPIO 5 × 6",
+        "defaultBinding": "M"
+      },
+      {
+        "label": "GPIO 5 × 7",
+        "defaultBinding": "Ctrl+R"
+      },
+      {
+        "label": "GPIO 5 × 9",
+        "defaultBinding": ""
+      },
+      {
+        "label": "エンコーダー右",
+        "defaultBinding": "-"
+      },
+      {
+        "label": "エンコーダー左",
+        "defaultBinding": "'"
+      }
+    ]
+  }
+]

@@ -1,6 +1,7 @@
 import { signal, Text, View } from "nsh";
 import { Button, Input } from "nsh/base";
 import { Bluetooth } from "skboard-client-native";
+import type { KeyboardProfile } from "../products/catalog";
 
 const modifiers = ["Ctrl", "Shift", "Alt", "GUI", "RCtrl", "RShift", "RAlt", "RGUI"];
 const keyUsages = new Map<string, number>([
@@ -12,30 +13,6 @@ const keyUsages = new Map<string, number>([
   ["Insert", 0x49], ["Home", 0x4a], ["PageUp", 0x4b], ["Delete", 0x4c],
   ["End", 0x4d], ["PageDown", 0x4e], ["Right", 0x4f], ["Left", 0x50], ["Down", 0x51], ["Up", 0x52],
 ]);
-export type KeyboardProfile = {
-  deviceName: string;
-  slots: { label: string; defaultBinding: string }[];
-};
-
-export const toopla10: KeyboardProfile = {
-  deviceName: "Toopla10",
-  slots: [
-    { label: "GPIO 10 × 6", defaultBinding: "GUI" },
-    { label: "GPIO 10 × 7", defaultBinding: "GUI+Z" },
-    { label: "GPIO 10 × 9", defaultBinding: "Ctrl+C" },
-    { label: "GPIO 3 × 6", defaultBinding: "A" },
-    { label: "GPIO 3 × 7", defaultBinding: "GUI+Y" },
-    { label: "GPIO 3 × 9", defaultBinding: "" },
-    { label: "GPIO 4 × 6", defaultBinding: "E" },
-    { label: "GPIO 4 × 7", defaultBinding: "GUI+S" },
-    { label: "GPIO 4 × 9", defaultBinding: "" },
-    { label: "GPIO 5 × 6", defaultBinding: "M" },
-    { label: "GPIO 5 × 7", defaultBinding: "Ctrl+R" },
-    { label: "GPIO 5 × 9", defaultBinding: "" },
-    { label: "エンコーダー右", defaultBinding: "-" },
-    { label: "エンコーダー左", defaultBinding: "'" },
-  ],
-};
 const hexByte = (value: number) => value.toString(16).padStart(2, "0");
 
 export function encodeKeymap(keyboard: KeyboardProfile, bindings: string[]): string {
@@ -87,8 +64,8 @@ export function KeymapEditor(props: { keyboard: KeyboardProfile }) {
     status.set(write ? "送信中…" : "読み込み中…");
     try {
       const map = write
-        ? await Bluetooth.writeKeymap(keyboard.deviceName, encodeKeymap(keyboard, bindings()))
-        : await Bluetooth.readKeymap(keyboard.deviceName);
+        ? await Bluetooth.writeKeymap(keyboard.deviceName, encodeKeymap(keyboard, bindings()), keyboard.deviceId ?? null)
+        : await Bluetooth.readKeymap(keyboard.deviceName, keyboard.deviceId ?? null);
       bindings.set(decodeKeymap(keyboard, map));
       status.set(write ? "本体への保存を確認しました。" : "本体のキーマップを読み込みました。");
     } catch (error) {
@@ -104,9 +81,9 @@ export function KeymapEditor(props: { keyboard: KeyboardProfile }) {
       <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 16 }}>
         <View class="rounded-xl border border-border bg-muted p-4" style={{ width: 332, maxWidth: "100%", gap: 8 }}>
           <Text class="text-foreground font-semibold">キーを選択</Text>
-          {keyboard.slots.map((_, index) => index % 3 === 0 && (
+          {keyboard.slots.map((_, index) => index % keyboard.columns === 0 && (
             <View style={{ flexDirection: "row", gap: 6 }}>
-              {keyboard.slots.slice(index, index + 3).map(({ label }, offset) => (
+              {keyboard.slots.slice(index, index + keyboard.columns).map(({ label }, offset) => (
                 <Button class="rounded-lg border border-border bg-background px-1 py-2 selected:border-primary"
                   style={{ flex: 1, minWidth: 0 }}
                   selectedStyle={{ borderWidth: 2 }}

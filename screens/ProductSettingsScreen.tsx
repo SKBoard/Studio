@@ -1,7 +1,8 @@
 import { Scroll, signal, Text, View } from "nsh";
 import { Button } from "nsh/base";
 import { Badge, Bluetooth } from "skboard-client-native";
-import { KeymapEditor, type KeyboardProfile } from "../components/KeymapEditor";
+import { KeymapEditor } from "../components/KeymapEditor";
+import type { KeyboardProfile } from "../products/catalog";
 
 
 export function ProductSettingsScreen(props: { keyboard: KeyboardProfile; onBack: () => void }) {
@@ -28,7 +29,9 @@ export function ProductSettingsScreen(props: { keyboard: KeyboardProfile; onBack
           <Badge label="デバイスを検索" onPress={() => result.set(Bluetooth.scan())} />
           <Badge label="システムのデバイス一覧" onPress={() => result.set(Bluetooth.systemDevices())} />
           <Badge label={props.keyboard.deviceName + " に接続"}
-            onPress={() => result.set(Bluetooth.connectByName(props.keyboard.deviceName))} />
+            onPress={() => result.set(props.keyboard.deviceId !== undefined
+              ? Bluetooth.connect(props.keyboard.deviceId)
+              : Bluetooth.connectByName(props.keyboard.deviceName))} />
           <Text class="text-foreground" style={{ fontSize: 18 }}>結果</Text>
           <Scroll style={{ maxHeight: 130 }}>
             <View selectable>

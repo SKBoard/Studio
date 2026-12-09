@@ -64,6 +64,64 @@ pub async fn scan() -> String {
     }
 }
 
+pub async fn scan_products(
+    names: Vec<String>,
+    services: Vec<String>,
+) -> Result<Vec<Vec<String>>, String> {
+    RUNTIME
+        .spawn(async move {
+            let mut stream = CENTRAL
+                .scan(ScanFilter::default())
+                .await
+                .map_err(|error| format!("Bluetooth のスキャンを開始できませんでした。{error}"))?;
+            let mut ids = vec![BTreeSet::new(); names.len()];
+            let _ = tokio::time::timeout(Duration::from_secs(5), async {
+                while let Some(result) = stream.recv().await {
+                    let product = names
+                        .iter()
+                        .position(|name| {
+                            result.name.as_deref() == Some(name.as_str())
+                                || result.advertisement.local_name.as_deref() == Some(name.as_str())
+                        })
+                        .or_else(|| {
+                            let mut matches = services.iter().enumerate().filter(|(_, service)| {
+                                result
+                                    .advertisement
+                                    .service_uuids
+                                    .iter()
+                                    .any(|uuid| uuid.as_str() == service.as_str())
+                            });
+                            let (index, _) = matches.next()?;
+                            matches.next().is_none().then_some(index)
+                        });
+                    if let Some(index) = product {
+                        ids[index].insert(result.id.as_str().to_owned());
+                    }
+                }
+            })
+            .await;
+            stream.stop().await;
+
+            if let Ok(devices) = CENTRAL.system_devices(&[]).await {
+                for info in devices {
+                    if let Some(index) = names
+                        .iter()
+                        .position(|name| info.name.as_deref() == Some(name.as_str()))
+                        && matches!(CENTRAL.device(&info.id).is_connected().await, Ok(true))
+                    {
+                        ids[index].insert(info.id.as_str().to_owned());
+                    }
+                }
+            }
+            Ok(ids
+                .into_iter()
+                .map(|group| group.into_iter().collect())
+                .collect())
+        })
+        .await
+        .map_err(|error| error.to_string())?
+}
+
 // ----------------------------------------
 // System devices
 // ----------------------------------------
@@ -196,13 +254,20 @@ async fn read_map(
     Ok(map)
 }
 
-pub async fn keymap(device_name: String, hex: Option<String>) -> Result<String, String> {
+pub async fn keymap(
+    device_name: String,
+    device_id: Option<String>,
+    hex: Option<String>,
+) -> Result<String, String> {
     let desired = hex.as_deref().map(decode_map).transpose()?;
     let job = RUNTIME.spawn(async move {
         let _transfer = KEYMAP_TRANSFER.lock().await;
-        tokio::time::timeout(Duration::from_secs(20), exchange_map(&device_name, desired))
-            .await
-            .map_err(|_| "キーマップ通信がタイムアウトしました。".to_owned())?
+        tokio::time::timeout(
+            Duration::from_secs(20),
+            exchange_map(&device_name, device_id, desired),
+        )
+        .await
+        .map_err(|_| "キーマップ通信がタイムアウトしました。".to_owned())?
     });
     job.await.map_err(|error| error.to_string())?
 }
@@ -230,7 +295,20 @@ mod tests {
     }
 }
 
-async fn exchange_map(device_name: &str, desired: Option<Vec<u8>>) -> Result<String, String> {
+async fn exchange_map(
+    device_name: &str,
+    device_id: Option<String>,
+    desired: Option<Vec<u8>>,
+) -> Result<String, String> {
+    let id = match device_id {
+        Some(id) => DeviceId::new(id),
+        None => find_device_by_name(device_name).await?,
+    };
+    let device = CENTRAL.device(&id);
+    exchange_device_map(&device, desired).await
+}
+
+async fn find_device_by_name(device_name: &str) -> Result<DeviceId, String> {
     let devices = CENTRAL
         .system_devices(&[])
         .await
@@ -244,8 +322,11 @@ async fn exchange_map(device_name: &str, desired: Option<Vec<u8>>) -> Result<Str
     if candidates.next().is_some() {
         return Err(format!("同じ名前の {device_name} が複数登録されています。"));
     }
-    let device = CENTRAL.device(&target.id);
-    ensure_connected(&device)
+    Ok(target.id)
+}
+
+async fn exchange_device_map(device: &Device, desired: Option<Vec<u8>>) -> Result<String, String> {
+    ensure_connected(device)
         .await
         .map_err(|error| format!("接続できませんでした。{error}"))?;
     let services = device
@@ -277,7 +358,7 @@ async fn exchange_map(device_name: &str, desired: Option<Vec<u8>>) -> Result<Str
         }
         let deadline = tokio::time::Instant::now() + Duration::from_secs(2);
         loop {
-            let actual = read_map(&device, &characteristics).await?;
+            let actual = read_map(device, &characteristics).await?;
             if actual == desired {
                 break actual;
             }
@@ -287,7 +368,7 @@ async fn exchange_map(device_name: &str, desired: Option<Vec<u8>>) -> Result<Str
             tokio::time::sleep(Duration::from_millis(100)).await;
         }
     } else {
-        read_map(&device, &characteristics).await?
+        read_map(device, &characteristics).await?
     };
     Ok(map.iter().map(|byte| format!("{byte:02x}")).collect())
 }
