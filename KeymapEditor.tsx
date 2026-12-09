@@ -74,8 +74,10 @@ function decodeKeymap(keyboard: KeyboardProfile, hex: string): string[] {
   });
 }
 
-export function KeymapEditor({ keyboard }: { keyboard: KeyboardProfile }) {
+export function KeymapEditor(props: { keyboard: KeyboardProfile }) {
+  const keyboard = props.keyboard;
   const bindings = signal(keyboard.slots.map((slot) => slot.defaultBinding));
+  const selected = signal(0);
   const busy = signal(false);
   const status = signal("初期配列を表示しています。");
 
@@ -97,29 +99,48 @@ export function KeymapEditor({ keyboard }: { keyboard: KeyboardProfile }) {
   }
 
   return (
-    <View style={{ gap: 8 }}>
-      <Text class="text-foreground font-semibold">{keyboard.deviceName + " キーマップ"}</Text>
-      <Text class="text-foreground">例は Ctrl+Shift+A、GUI、F12。空欄にするとキー入力を無効にします。</Text>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {keyboard.slots.map(({ label }, index) => (
-          <View style={{ minWidth: 140, flexGrow: 1, gap: 3 }}>
-            <Text class="text-foreground">{label}</Text>
+    <View style={{ gap: 16 }}>
+      <Text class="text-foreground font-semibold" style={{ fontSize: 24 }}>{keyboard.deviceName + " キーマップ"}</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 16 }}>
+        <View class="rounded-xl border border-border bg-muted p-4" style={{ width: 332, maxWidth: "100%", gap: 8 }}>
+          <Text class="text-foreground font-semibold">キーを選択</Text>
+          {keyboard.slots.map((_, index) => index % 3 === 0 && (
+            <View style={{ flexDirection: "row", gap: 6 }}>
+              {keyboard.slots.slice(index, index + 3).map(({ label }, offset) => (
+                <Button class="rounded-lg border border-border bg-background px-1 py-2 selected:border-primary"
+                  style={{ flex: 1, minWidth: 0 }}
+                  selectedStyle={{ borderWidth: 2 }}
+                  accessibilityLabel={label + " を選択"}
+                  selected={selected() === index + offset}
+                  onPress={() => selected.set(index + offset)}>
+                  <View style={{ alignItems: "center", gap: 4 }}>
+                    <Text class="text-foreground" style={{ fontSize: 11 }}>{label}</Text>
+                    <Text class="text-foreground font-semibold">{bindings()[index + offset] || "無効"}</Text>
+                  </View>
+                </Button>
+              ))}
+            </View>
+          ))}
+        </View>
+        <View class="rounded-xl border border-border bg-background p-4" style={{ minWidth: 220, flexGrow: 1, flexBasis: 240, gap: 10 }}>
+            <Text class="text-foreground font-semibold" style={{ fontSize: 18 }}>割り当て</Text>
+            <Text class="text-foreground">{keyboard.slots[selected()].label}</Text>
             <Input
               class="text-foreground rounded border border-border px-2 py-1"
-              accessibilityLabel={label}
-              value={bindings()[index]}
+              accessibilityLabel="キーの割り当て"
+              value={bindings()[selected()]}
               readonly={busy()}
               autoCorrect={false}
               autoCapitalize="none"
               onChange={({ value }) => {
                 if (!busy()) {
-                  bindings.set(bindings().map((binding, slot) => slot === index ? value : binding));
+                  bindings.set(bindings().map((binding, slot) => slot === selected() ? value : binding));
                   status.set("未送信の変更があります。");
                 }
               }}
             />
-          </View>
-        ))}
+            <Text class="text-foreground">例は Ctrl+Shift+A、GUI、F12。空欄にするとキー入力を無効にします。</Text>
+        </View>
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         <Button class="rounded border border-border px-3 py-2" disabled={busy()} onPress={() => { void transfer(false); }}>
